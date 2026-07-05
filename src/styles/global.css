@@ -1,0 +1,164 @@
+/* Sunloop — retro 60s/70s soul & funk. Palette sampled from the logo. */
+
+:root {
+  --orange-deep: #d84501;
+  --orange: #fd6c01;
+  --orange-soft: #ff8c2b;
+  --yellow: #ffe500;
+  --yellow-glow: #ffd200;
+  --cream: #fffdf5;
+  --brown: #3d2200;
+  --brown-soft: #5a3410;
+
+  --ink: var(--brown);
+  --font-display: 'Shrikhand', Georgia, serif;
+  --font-script: 'Caveat', 'Segoe Script', cursive;
+  --font-body: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --sunburst: radial-gradient(circle at 50% 42%, var(--yellow) 0%, var(--yellow-glow) 18%, var(--orange-soft) 45%, var(--orange) 68%, var(--orange-deep) 100%);
+  /* Page sunburst — matches the logo artwork background */
+  --page-gradient: radial-gradient(circle at 50% 44%, #ffe23a 0%, #ffcf1c 16%, #fca021 42%, #f5801a 68%, #e9640c 100%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.15rem);
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--page-gradient) fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Cream content sheet floating over the page gradient */
+.sheet {
+  background: var(--cream);
+  border-radius: 2.5rem 2.5rem 0 0;
+  box-shadow: 0 -14px 40px rgba(61, 34, 0, 0.18);
+  position: relative;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+}
+
+/* Layout ------------------------------------------------------------- */
+
+.wrap {
+  width: min(1080px, 92vw);
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: clamp(3.5rem, 8vw, 2rem);
+}
+
+.section-title {
+  font-size: clamp(2.2rem, 6vw, 3.5rem);
+  margin: 0 0 2rem;
+  text-align: center;
+}
+
+.eyebrow {
+  font-family: var(--font-script);
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  color: var(--orange-deep);
+  margin: 0 0 0.25rem;
+  transform: rotate(-3deg);
+}
+
+/* Buttons ------------------------------------------------------------ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.6rem;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 1.05rem;
+  text-decoration: none;
+  border: 3px solid var(--brown);
+  background: var(--cream);
+  color: var(--brown);
+  box-shadow: 4px 4px 0 var(--brown);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--brown);
+}
+
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--brown);
+}
+
+.btn--sun {
+  background: var(--yellow);
+}
+
+/* Dark section (brown) ---------------------------------------------- */
+
+.section--dark {
+  background: var(--brown);
+  color: var(--cream);
+}
+
+.section--dark .section-title,
+.section--dark .eyebrow {
+  color: var(--yellow);
+}
+
+.section--dark .btn {
+  background: var(--cream);
+  border-color: var(--yellow);
+  box-shadow: 4px 4px 0 var(--yellow);
+}
+
+.section--dark .btn:hover {
+  box-shadow: 6px 6px 0 var(--yellow);
+}
+
+/* Focus visible for accessibility ----------------------------------- */
+
+a:focus-visible,
+.btn:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .btn {
+    transition: none;
+  }
+}

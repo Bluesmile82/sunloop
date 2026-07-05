@@ -1,0 +1,431 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import links from '../data/links.json';
+import concerts from '../data/concerts.json';
+import alvaro from '../assets/AlvaroLeal.jpeg';
+import james from '../assets/JamesBelcher.jpeg';
+import luis from '../assets/LuisAltuna.jpeg';
+import unwindCover from '../assets/unwind-yourself.jpg';
+import holdYouCover from '../assets/hold-you.jpg';
+
+const { streaming, youtubeVideoId } = links;
+
+const members = [
+  { name: 'Álvaro Leal', role: 'Guitarra y voz', img: alvaro },
+  { name: 'James Belcher', role: 'Bajo', img: james },
+  { name: 'Luis Altuve', role: 'Batería', img: luis },
+];
+
+// Titles + URLs live in links.json (so llms.txt stays in sync); covers are
+// local imports keyed by title.
+const covers = { 'Unwind yourself': unwindCover, 'Hold you': holdYouCover };
+const releases = links.releases.map((r) => ({ ...r, cover: covers[r.title] }));
+
+const streamLinks = [
+  { label: 'Spotify', url: streaming.spotify },
+  { label: 'Apple Music', url: streaming.appleMusic },
+  { label: 'YouTube', url: streaming.youtube },
+  { label: 'Bandcamp', url: streaming.bandcamp },
+].filter((s) => s.url);
+
+// Next upcoming concert for the hero CTA
+const today = new Date().toISOString().slice(0, 10);
+const nextConcert = concerts
+  .filter((c) => c.date >= today)
+  .sort((a, b) => a.date.localeCompare(b.date))[0];
+const nextLabel = nextConcert
+  ? new Date(nextConcert.date + 'T00:00:00').toLocaleDateString('es-ES', {
+      day: 'numeric',
+      month: 'long',
+    })
+  : null;
+
+const hasVideo = youtubeVideoId && youtubeVideoId !== 'TODO';
+
+const description =
+  'Sunloop es una banda de funk y soul con base en Madrid. Sonido cálido, ritmo y voz potente. Únete a nosotros para una noche de funk, soul y buenas vibras.';
+
+const sameAs = [
+  ...streamLinks.map((s) => s.url),
+  ...Object.values(links.social ?? {}),
+].filter(Boolean);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'MusicGroup',
+  name: 'Sunloop',
+  genre: ['Funk', 'Soul'],
+  url: 'https://sunloopband.com',
+  description,
+  image: 'https://sunloopband.com/og.png',
+  logo: 'https://sunloopband.com/favicon.png',
+  foundingLocation: { '@type': 'Place', name: 'Madrid, España' },
+  areaServed: 'Madrid, España',
+  member: members.map((m) => ({
+    '@type': 'Person',
+    name: m.name,
+    roleName: m.role,
+  })),
+  ...(sameAs.length ? { sameAs } : {}),
+};
+---
+
+<Base title="Sunloop · Funk & Soul de Madrid" description={description} jsonLd={jsonLd}>
+  <!-- HERO — transparent over the page gradient, SVG logo on top -->
+  <header class="hero">
+    <div class="hero__inner">
+      <img src="/logo.svg" alt="Sunloop" class="hero__logo" width="620" height="620" />
+      {nextLabel && (
+        <a class="btn hero__cta" href="/conciertos">
+          Próximo concierto · {nextLabel} · {nextConcert.venue}
+        </a>
+      )}
+    </div>
+  </header>
+
+  <main class="sheet">
+    <!-- MÚSICA — YouTube video + streaming platforms -->
+    <section class="section" id="musica">
+      <div class="wrap" style="text-align:center">
+        <h2 class="section-title">Música</h2>
+        {hasVideo && (
+          <lite-youtube videoid={youtubeVideoId}>
+            <button type="button" class="lyt-play" aria-label="Reproducir vídeo"></button>
+          </lite-youtube>
+        )}
+        <div class="releases">
+          {releases.map((r) => (
+            <a class="release" href={r.url} target="_blank" rel="noopener">
+              <Image
+                src={r.cover}
+                alt={`Portada de ${r.title} — Sunloop`}
+                class="release__cover"
+                widths={[260, 520]}
+                sizes="260px"
+              />
+              <span class="release__title">{r.title}</span>
+              <span class="release__cta">Escuchar →</span>
+            </a>
+          ))}
+        </div>
+        {streamLinks.length > 0 && (
+          <div class="pills">
+            {streamLinks.map((s) => (
+              <a class="btn" href={s.url} target="_blank" rel="noopener">{s.label}</a>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+
+    <!-- BIO + BANDA -->
+    <section class="section" id="banda">
+      <div class="wrap">
+        <p class="eyebrow" style="text-align:center">Quiénes somos</p>
+        <h2 class="section-title">La banda</h2>
+        <p class="bio">
+          Sunloop es una banda de funk y soul con base en Madrid, formada por Álvaro
+          Leal (guitarra y voz), James Belcher (bajo) y Luis Altuve (batería); músicos
+          de trayectorias diversas. Influenciados por las ricas tradiciones del género
+          (Tower of Power, Lee Dorsey) y por artistas contemporáneos (Charles Bradley,
+          P.J. Morton). Combinan material original con interpretaciones frescas de
+          canciones que les apasionan. La banda ofrece un sonido cálido, centrado en el
+          ritmo y enraizado en el soul, con una voz potente y dinámica.
+        </p>
+        <div class="members">
+          {members.map((m) => (
+            <figure class="member">
+              <Image
+                src={m.img}
+                alt={`${m.name}, ${m.role} de Sunloop`}
+                class="member__photo"
+                widths={[170, 340, 510]}
+                sizes="170px"
+              />
+              <figcaption>
+                <span class="member__name">{m.name}</span>
+                <span class="member__role">{m.role}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTO — Netlify form with honeypot + reCAPTCHA -->
+    <section class="section section--dark" id="contacto">
+      <div class="wrap contact">
+        <p class="eyebrow">Escríbenos</p>
+        <h2 class="section-title">Contacto</h2>
+        <p class="contact__lead">
+          ¿Una propuesta, una colaboración? Cuéntanos.
+        </p>
+        <form
+          name="contacto"
+          method="POST"
+          action="/gracias"
+          data-netlify="true"
+          netlify-honeypot="bot-field"
+          class="contact__form"
+        >
+          <input type="hidden" name="form-name" value="contacto" />
+          <p class="hidden-field">
+            <label>No rellenar: <input name="bot-field" /></label>
+          </p>
+          <label>
+            <span>Nombre</span>
+            <input type="text" name="nombre" required autocomplete="name" />
+          </label>
+          <label>
+            <span>Email</span>
+            <input type="email" name="email" required autocomplete="email" />
+          </label>
+          <label>
+            <span>Mensaje</span>
+            <textarea name="mensaje" rows="5" required></textarea>
+          </label>
+          <div data-netlify-recaptcha="true"></div>
+          <button type="submit" class="btn btn--sun">Enviar</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- lite-youtube facade: no external lib, ~1KB inline -->
+  {hasVideo && (
+    <script is:inline>
+      class LiteYT extends HTMLElement {
+        connectedCallback() {
+          const id = this.getAttribute('videoid');
+          this.style.backgroundImage = `url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)`;
+          this.addEventListener('click', () => this.activate(id), { once: true });
+        }
+        activate(id) {
+          const iframe = document.createElement('iframe');
+          iframe.setAttribute('allowfullscreen', '');
+          iframe.setAttribute(
+            'allow',
+            'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture'
+          );
+          iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
+          iframe.title = 'Sunloop en YouTube';
+          // Inline styles: the iframe is created in JS, so Astro's scoped CSS
+          // (keyed off a data attribute) never matches it.
+          iframe.style.cssText =
+            'position:absolute;inset:0;width:100%;height:100%;border:0';
+          this.replaceChildren(iframe);
+        }
+      }
+      customElements.define('lite-youtube', LiteYT);
+    </script>
+  )}
+
+  <style>
+    /* Hero — transparent, sits on the body gradient */
+    .hero {
+      min-height: 92vh;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1rem 3.5rem;
+      text-align: center;
+    }
+    .hero__inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+    .hero__logo {
+      width: min(82vw, 560px);
+      height: auto;
+      filter: drop-shadow(0 8px 22px rgba(61, 34, 0, 0.28));
+    }
+    .hero__tagline {
+      font-family: var(--font-script);
+      font-size: clamp(2rem, 7vw, 3.2rem);
+      color: var(--cream);
+      margin: 0;
+      text-shadow: 0 2px 6px rgba(61, 34, 0, 0.35);
+    }
+    .hero__cta {
+      margin-top: 0.75rem;
+    }
+
+    /* Releases */
+    .releases {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+      margin: 3rem auto 3rem;
+    }
+    .release {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      width: 240px;
+      text-decoration: none;
+      color: var(--brown);
+    }
+    .release__cover {
+      width: 240px;
+      height: 240px;
+      object-fit: cover;
+      border: 4px solid var(--brown);
+      border-radius: 16px;
+      box-shadow: 6px 6px 0 var(--orange);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .release:hover .release__cover,
+    .release:focus-visible .release__cover {
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0 var(--orange);
+    }
+    .release__title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      margin-top: 0.3rem;
+    }
+    .release__cta {
+      font-weight: 800;
+      color: var(--orange-deep);
+    }
+
+    /* Música pills */
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 1.75rem;
+    }
+
+    /* Bio + members */
+    .bio {
+      max-width: 62ch;
+      margin: 0 auto 3rem;
+      text-align: center;
+      font-size: 1.15rem;
+    }
+    .members {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2.5rem;
+    }
+    .member {
+      margin: 0;
+      text-align: center;
+      width: 170px;
+    }
+    .member__photo {
+      width: 170px;
+      height: 213px; /* fixed 4:5 — sources are pre-cropped 4:5, so no upscaling */
+      object-fit: cover;
+      border: 4px solid var(--brown);
+      border-radius: 16px;
+      box-shadow: 6px 6px 0 var(--orange);
+    }
+    .member figcaption {
+      display: flex;
+      flex-direction: column;
+      margin-top: 0.9rem;
+    }
+    .member__name {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+    }
+    .member__role {
+      font-weight: 700;
+      color: var(--orange-deep);
+    }
+
+    /* Contact form */
+    .contact {
+      max-width: 640px;
+      text-align: center;
+    }
+    .contact__lead {
+      margin: 0 auto 2rem;
+      max-width: 46ch;
+    }
+    .contact__form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      text-align: left;
+    }
+    .contact__form label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      font-weight: 700;
+    }
+    .contact__form input,
+    .contact__form textarea {
+      font: inherit;
+      padding: 0.75rem 0.9rem;
+      border: 3px solid var(--brown);
+      border-radius: 12px;
+      background: var(--cream);
+      color: var(--brown);
+    }
+    .contact__form input:focus-visible,
+    .contact__form textarea:focus-visible {
+      outline: 3px solid var(--yellow);
+      outline-offset: 2px;
+    }
+    .contact__form textarea {
+      resize: vertical;
+    }
+    .contact__form button {
+      align-self: center;
+      margin-top: 0.5rem;
+    }
+    .hidden-field {
+      position: absolute;
+      left: -9999px;
+    }
+
+    /* lite-youtube facade */
+    lite-youtube {
+      display: block;
+      position: relative;
+      width: min(100%, 800px);
+      margin: 0 auto;
+      aspect-ratio: 16 / 9;
+      background-color: #000;
+      background-size: cover;
+      background-position: center;
+      border: 4px solid var(--yellow);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .lyt-play {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      cursor: pointer;
+      background: rgba(61, 34, 0, 0.25);
+    }
+    .lyt-play::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-40%, -50%);
+      border-style: solid;
+      border-width: 22px 0 22px 38px;
+      border-color: transparent transparent transparent var(--cream);
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+    }
+    .lyt-play:hover {
+      background: rgba(61, 34, 0, 0.1);
+    }
+  </style>
+</Base>

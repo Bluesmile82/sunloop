@@ -1,0 +1,72 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - img "Sunloop" [ref=e4]
+      - paragraph [ref=e5]: Unwind yourself
+      - link "Próximo concierto · 9 de julio · El Intruso" [ref=e6] [cursor=pointer]:
+        - /url: /conciertos
+  - main [ref=e7]:
+    - generic [ref=e9]:
+      - paragraph [ref=e10]: Míranos
+      - heading "Música" [level=2] [ref=e11]
+      - button "Reproducir vídeo" [ref=e13] [cursor=pointer]
+    - generic [ref=e15]:
+      - paragraph [ref=e16]: Quiénes somos
+      - heading "La banda" [level=2] [ref=e17]
+      - paragraph [ref=e18]: Sunloop es una banda de funk y soul con base en Madrid, formada por Álvaro Leal (guitarra y voz), James Belcher (bajo) y Luis Altuve (batería); músicos de trayectorias diversas. Influenciados por las ricas tradiciones del género (Tower of Power, Lee Dorsey) y por artistas contemporáneos (Charles Bradley, P.J. Morton). Combinan material original con interpretaciones frescas de canciones que les apasionan. La banda ofrece un sonido cálido, centrado en el ritmo y enraizado en el soul, con una voz potente y dinámica.
+      - generic [ref=e19]:
+        - figure "Álvaro Leal Guitarra y voz" [ref=e20]:
+          - img "Álvaro Leal" [ref=e21]
+          - generic [ref=e22]:
+            - generic [ref=e23]: Álvaro Leal
+            - generic [ref=e24]: Guitarra y voz
+        - figure "James Belcher Bajo" [ref=e25]:
+          - img "James Belcher" [ref=e26]
+          - generic [ref=e27]:
+            - generic [ref=e28]: James Belcher
+            - generic [ref=e29]: Bajo
+        - figure "Luis Altuve Batería" [ref=e30]:
+          - img "Luis Altuve" [ref=e31]
+          - generic [ref=e32]:
+            - generic [ref=e33]: Luis Altuve
+            - generic [ref=e34]: Batería
+    - generic [ref=e36]:
+      - paragraph [ref=e37]: Escríbenos
+      - heading "Contacto" [level=2] [ref=e38]
+      - paragraph [ref=e39]: ¿Un bolo, una colaboración o simplemente buenas vibras? Cuéntanos.
+      - generic [ref=e40]:
+        - paragraph [ref=e41]:
+          - generic [ref=e42]:
+            - text: "No rellenar:"
+            - textbox "No rellenar:" [ref=e43]
+        - generic [ref=e44]:
+          - generic [ref=e45]: Nombre
+          - textbox "Nombre" [ref=e46]
+        - generic [ref=e47]:
+          - generic [ref=e48]: Email
+          - textbox "Email" [ref=e49]
+        - generic [ref=e50]:
+          - generic [ref=e51]: Mensaje
+          - textbox "Mensaje" [ref=e52]
+        - button "Enviar" [ref=e53]
+  - contentinfo [ref=e54]:
+    - generic [ref=e55]:
+      - link "Sunloop" [ref=e56] [cursor=pointer]:
+        - /url: /
+      - navigation "Redes sociales" [ref=e57]:
+        - link "Contacto" [ref=e58] [cursor=pointer]:
+          - /url: /#contacto
+      - paragraph [ref=e59]: © 2026 Sunloop · Madrid
+  - generic [ref=e62]:
+    - button "Menu" [ref=e63]:
+      - img [ref=e65]
+      - generic: Menu
+    - button "Inspect" [ref=e69]:
+      - img [ref=e71]
+      - generic: Inspect
+    - button "Audit" [ref=e73]:
+      - img [ref=e75]
+      - generic: Audit
+    - button "Settings" [ref=e78]:
+      - img [ref=e80]
+      - generic: Settings

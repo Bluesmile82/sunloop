@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import ConcertCard from '../components/ConcertCard.astro';
+import concerts from '../data/concerts.json';
+
+const today = new Date().toISOString().slice(0, 10);
+
+const upcoming = concerts
+  .filter((c) => c.date >= today)
+  .sort((a, b) => a.date.localeCompare(b.date));
+
+const past = concerts
+  .filter((c) => c.date < today)
+  .sort((a, b) => b.date.localeCompare(a.date));
+
+const description =
+  'Próximos conciertos de Sunloop, banda de funk y soul de Madrid. Consulta las fechas y ven a disfrutar de una noche de buenas vibras.';
+
+// MusicEvent JSON-LD for each upcoming show
+const jsonLd = upcoming.map((c) => ({
+  '@context': 'https://schema.org',
+  '@type': 'MusicEvent',
+  name: `Sunloop en ${c.venue}`,
+  startDate: c.date,
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  performer: { '@type': 'MusicGroup', name: 'Sunloop' },
+  location: {
+    '@type': 'Place',
+    name: c.venue,
+    address: c.address || `${c.city}, España`,
+  },
+  ...(c.ticketsUrl ? { offers: { '@type': 'Offer', url: c.ticketsUrl } } : {}),
+}));
+---
+
+<Base title="Conciertos · Sunloop" description={description} jsonLd={jsonLd}>
+  <header class="page-hero">
+    <div class="wrap">
+      <a href="/" class="back">← Sunloop</a>
+      <p class="eyebrow">En directo</p>
+      <h1>Conciertos</h1>
+    </div>
+  </header>
+
+  <main class="sheet">
+  <section class="section">
+    <div class="wrap gigs">
+      <h2 class="gigs__heading">Próximos</h2>
+      {upcoming.length > 0 ? (
+        <div class="gigs__list">
+          {upcoming.map((c) => <ConcertCard {...c} />)}
+        </div>
+      ) : (
+        <p class="gigs__empty">
+          No hay fechas anunciadas ahora mismo. ¡Vuelve pronto!
+        </p>
+      )}
+
+      {past.length > 0 && (
+        <>
+          <h2 class="gigs__heading gigs__heading--past">Anteriores</h2>
+          <div class="gigs__list">
+            {past.map((c) => <ConcertCard {...c} past />)}
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+  </main>
+
+  <style>
+    .page-hero {
+      padding: clamp(2.5rem, 8vw, 4.5rem) 0 clamp(3rem, 9vw, 5rem);
+      text-align: center;
+      color: var(--cream);
+    }
+    .page-hero h1 {
+      font-size: clamp(2.8rem, 10vw, 5rem);
+      margin: 0;
+      text-shadow: 0 3px 8px rgba(61, 34, 0, 0.3);
+    }
+    .page-hero .eyebrow {
+      color: var(--cream);
+    }
+    .back {
+      display: inline-block;
+      margin-bottom: 1.5rem;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      color: var(--cream);
+      text-decoration: none;
+    }
+    .back:hover {
+      text-decoration: underline;
+    }
+    .gigs__heading {
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      margin: 0 0 1.5rem;
+    }
+    .gigs__heading--past {
+      margin-top: 3.5rem;
+      opacity: 0.7;
+    }
+    .gigs__list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .gigs__empty {
+      font-family: var(--font-script);
+      font-size: 1.8rem;
+      color: var(--orange-deep);
+    }
+  </style>
+</Base>

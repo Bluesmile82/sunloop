@@ -1,0 +1,33 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - img "Sunloop" [ref=e4]
+      - paragraph [ref=e5]: Unwind yourself
+      - link "Próximo bolo · 9 de julio · El Intruso" [ref=e6] [cursor=pointer]:
+        - /url: /conciertos
+  - generic [ref=e8]:
+    - paragraph [ref=e9]: Quiénes somos
+    - heading "La banda" [level=2] [ref=e10]
+    - paragraph [ref=e11]: Sunloop es una banda de funk y soul con base en Madrid, formada por Álvaro Leal (guitarra y voz), James Belcher (bajo) y Luis Altuve (batería); músicos de trayectorias diversas. Influenciados por las ricas tradiciones del género (Tower of Power, Lee Dorsey) y por artistas contemporáneos (Charles Bradley, P.J. Morton). Combinan material original con interpretaciones frescas de canciones que les apasionan. La banda ofrece un sonido cálido, centrado en el ritmo y enraizado en el soul, con una voz potente y dinámica.
+    - generic [ref=e12]:
+      - figure "Álvaro Leal Guitarra y voz" [ref=e13]:
+        - img "Álvaro Leal" [ref=e14]
+        - generic [ref=e15]:
+          - generic [ref=e16]: Álvaro Leal
+          - generic [ref=e17]: Guitarra y voz
+      - figure "James Belcher Bajo" [ref=e18]:
+        - img "James Belcher" [ref=e19]
+        - generic [ref=e20]:
+          - generic [ref=e21]: James Belcher
+          - generic [ref=e22]: Bajo
+      - figure "Luis Altuve Batería" [ref=e23]:
+        - img "Luis Altuve" [ref=e24]
+        - generic [ref=e25]:
+          - generic [ref=e26]: Luis Altuve
+          - generic [ref=e27]: Batería
+  - contentinfo [ref=e28]:
+    - generic [ref=e29]:
+      - link "Sunloop" [ref=e30] [cursor=pointer]:
+        - /url: /
+      - navigation "Redes sociales"
+      - paragraph [ref=e31]: © 2026 Sunloop · Madrid

@@ -1,0 +1,179 @@
+---
+import '../styles/global.css';
+import links from '../data/links.json';
+
+interface Props {
+  title: string;
+  description: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  jsonLd,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL('/og.png', Astro.site).href;
+const year = new Date().getFullYear();
+
+// Line-style social icons (Feather), rendered inline — no icon-font dependency.
+const icons = {
+  instagram:
+    '<rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>',
+  youtube:
+    '<path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/>',
+  facebook:
+    '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+};
+const labels = { instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook' };
+const socials = Object.entries(links.social)
+  .filter(([key, url]) => url && icons[key as keyof typeof icons])
+  .map(([key, url]) => ({ url, label: labels[key as keyof typeof labels], icon: icons[key as keyof typeof icons] }));
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="Sunloop" />
+    <meta name="theme-color" content="#e9640c" />
+    <meta name="keywords" content="Sunloop, funk, soul, banda Madrid, música en directo, conciertos Madrid" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sunloop" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Sunloop — funk & soul de Madrid" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Caveat:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap"
+      rel="stylesheet"
+    />
+
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+  </head>
+  <body>
+    <slot />
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <a href="/" class="site-footer__brand">Sunloop</a>
+        {socials.length > 0 && (
+          <nav class="site-footer__social" aria-label="Redes sociales">
+            {socials.map((s) => (
+              <a
+                class="icon-btn"
+                href={s.url}
+                target="_blank"
+                rel="noopener"
+                aria-label={s.label}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={s.icon} />
+              </a>
+            ))}
+          </nav>
+        )}
+        <nav class="site-footer__links">
+          <a href="/#contacto">Contacto</a>
+        </nav>
+        <p class="site-footer__copy">© {year}</p>
+      </div>
+    </footer>
+
+    <style>
+      .site-footer {
+        background: var(--brown);
+        color: var(--cream);
+        padding-block: 2.5rem;
+        text-align: center;
+      }
+      .site-footer .wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .site-footer__brand {
+        font-family: var(--font-display);
+        font-size: 1.8rem;
+        color: var(--yellow);
+        text-decoration: none;
+      }
+      .site-footer__social {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+      }
+      .icon-btn {
+        display: inline-grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: 3px solid var(--yellow);
+        background: var(--cream);
+        color: var(--brown);
+        box-shadow: 3px 3px 0 var(--yellow);
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+      }
+      .icon-btn svg {
+        width: 22px;
+        height: 22px;
+      }
+      .icon-btn:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 5px 5px 0 var(--yellow);
+      }
+      .icon-btn:active {
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0 var(--yellow);
+      }
+      .icon-btn:focus-visible {
+        outline: 3px solid var(--yellow);
+        outline-offset: 3px;
+      }
+      .site-footer__links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+        justify-content: center;
+      }
+      .site-footer__links a {
+        color: var(--cream);
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .site-footer__links a:hover {
+        color: var(--yellow);
+        text-decoration: underline;
+      }
+      .site-footer__copy {
+        margin: 0;
+        opacity: 0.7;
+        font-size: 0.9rem;
+      }
+    </style>
+  </body>
+</html>
